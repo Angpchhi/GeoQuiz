@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
 fun GeoQuizScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
+    // Список вопросов: Pair(текст вопроса, правильный ответ true/false)
     val questions = listOf(
         Pair("Canberra is the capital of Australia.", true),
         Pair("The Pacific Ocean is larger than the Atlantic Ocean.", true),
@@ -61,9 +62,33 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
         contentColor = Color.White
     )
 
+    // Общая логика обработки ответа TRUE/FALSE
+    val handleAnswer: (Boolean) -> Unit = { userAnswer ->
+        val isCorrect = userAnswer == questions[currentIndex].second
+
+        if (isCorrect) {
+            score++
+            Toast.makeText(context, "Правильно!", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(context, "Неправильно!", Toast.LENGTH_SHORT).show()
+        }
+
+        isAnswered = true
+
+        // Если это последний вопрос — показываем итоговый результат
+        if (isLastQuestion) {
+            Toast.makeText(
+                context,
+                "Тест завершён! Правильных ответов: $score из ${questions.size}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     Column(
         modifier = modifier.fillMaxSize()
     ) {
+        // Верхняя панель на всю ширину экрана
         CenterAlignedTopAppBar(
             title = { Text("GeoQuiz", color = Color.White) },
             colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -71,6 +96,7 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
             )
         )
 
+        // Основная часть с отступами по краям
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,6 +104,7 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
         ) {
             Spacer(modifier = Modifier.height(32.dp))
 
+            // Текст текущего вопроса
             Text(
                 text = questions[currentIndex].first,
                 fontSize = 18.sp,
@@ -87,32 +114,13 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            // Кнопки ответа TRUE / FALSE
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Button(
-                    onClick = {
-                        val userAnswer = true
-                        val isCorrect = userAnswer == questions[currentIndex].second
-
-                        if (isCorrect) {
-                            score++
-                            Toast.makeText(context, "Правильно!", Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(context, "Неправильно!", Toast.LENGTH_SHORT).show()
-                        }
-
-                        isAnswered = true
-
-                        if (isLastQuestion) {
-                            Toast.makeText(
-                                context,
-                                "Ваш результат: $score из ${questions.size}",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    },
+                    onClick = { handleAnswer(true) },
                     enabled = !isAnswered,
                     shape = buttonShape,
                     colors = buttonColors,
@@ -126,27 +134,7 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
                 }
 
                 Button(
-                    onClick = {
-                        val userAnswer = false
-                        val isCorrect = userAnswer == questions[currentIndex].second
-
-                        if (isCorrect) {
-                            score++
-                            Toast.makeText(context, "Правильно!", Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(context, "Неправильно!", Toast.LENGTH_SHORT).show()
-                        }
-
-                        isAnswered = true
-
-                        if (isLastQuestion) {
-                            Toast.makeText(
-                                context,
-                                "Ваш результат: $score из ${questions.size}",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    },
+                    onClick = { handleAnswer(false) },
                     enabled = !isAnswered,
                     shape = buttonShape,
                     colors = buttonColors,
@@ -162,6 +150,7 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // Кнопка NEXT: скрывается и блокируется после ответа на последний вопрос
             Button(
                 onClick = {
                     if (currentIndex < questions.lastIndex) {
