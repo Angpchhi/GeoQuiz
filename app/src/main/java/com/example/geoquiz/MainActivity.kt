@@ -52,6 +52,9 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
     var score by remember { mutableStateOf(0) }
     var isAnswered by remember { mutableStateOf(false) }
 
+    val isLastQuestion = currentIndex == questions.lastIndex
+    val hideNext = isAnswered && isLastQuestion
+
     val buttonShape = RoundedCornerShape(8.dp)
     val buttonColors = ButtonDefaults.buttonColors(
         containerColor = Color(0xFF6200EE),
@@ -59,8 +62,7 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
     )
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
         CenterAlignedTopAppBar(
             title = { Text("GeoQuiz", color = Color.White) },
@@ -92,13 +94,24 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
                 Button(
                     onClick = {
                         val userAnswer = true
-                        if (userAnswer == questions[currentIndex].second) {
+                        val isCorrect = userAnswer == questions[currentIndex].second
+
+                        if (isCorrect) {
                             score++
                             Toast.makeText(context, "Правильно!", Toast.LENGTH_SHORT).show()
                         } else {
                             Toast.makeText(context, "Неправильно!", Toast.LENGTH_SHORT).show()
                         }
+
                         isAnswered = true
+
+                        if (isLastQuestion) {
+                            Toast.makeText(
+                                context,
+                                "Ваш результат: $score из ${questions.size}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     },
                     enabled = !isAnswered,
                     shape = buttonShape,
@@ -115,13 +128,24 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
                 Button(
                     onClick = {
                         val userAnswer = false
-                        if (userAnswer == questions[currentIndex].second) {
+                        val isCorrect = userAnswer == questions[currentIndex].second
+
+                        if (isCorrect) {
                             score++
                             Toast.makeText(context, "Правильно!", Toast.LENGTH_SHORT).show()
                         } else {
                             Toast.makeText(context, "Неправильно!", Toast.LENGTH_SHORT).show()
                         }
+
                         isAnswered = true
+
+                        if (isLastQuestion) {
+                            Toast.makeText(
+                                context,
+                                "Ваш результат: $score из ${questions.size}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     },
                     enabled = !isAnswered,
                     shape = buttonShape,
@@ -139,7 +163,13 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = {}, // логика NEXT будет в Коммите 4
+                onClick = {
+                    if (currentIndex < questions.lastIndex) {
+                        currentIndex++
+                        isAnswered = false
+                    }
+                },
+                enabled = !hideNext,
                 shape = buttonShape,
                 colors = buttonColors,
                 contentPadding = PaddingValues(0.dp),
@@ -147,6 +177,7 @@ fun GeoQuizScreen(modifier: Modifier = Modifier) {
                     .align(Alignment.End)
                     .width(120.dp)
                     .height(56.dp)
+                    .alpha(if (hideNext) 0f else 1f)
             ) {
                 Text("NEXT  >")
             }
